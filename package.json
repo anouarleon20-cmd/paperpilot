@@ -1,0 +1,26 @@
+{
+  "name": "paperpilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Your life-admin agent: drop in bills, contracts and letters; it finds every deadline and subscription, answers with page citations, and does the follow-up work after you approve it.",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "prestart": "node scripts/build.ts",
+    "start": "node --env-file-if-exists=.env server/main.ts",
+    "dev": "node scripts/build.ts && node --env-file-if-exists=.env --watch server/main.ts",
+    "demo": "node --env-file-if-exists=.env scripts/demo.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "eval": "node eval/run.ts",
+    "eval:check": "node eval/run.ts --check",
+    "typecheck": "tsc --noEmit"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.140.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.2"
+  }
+}

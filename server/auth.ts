@@ -105,7 +105,7 @@ export class Auth {
   }
 
   async changePassword(userId: number, current: unknown, next: unknown): Promise<void> {
-    const row = this.db.prepare("SELECT * FROM users WHERE id = ?").get(userId) as UserRow;
+    const row = this.db.prepare("SELECT * FROM users WHERE id = ?").get(userId) as unknown as UserRow;
     if (!(await verifyPassword(String(current ?? ""), row.password_hash))) throw new AuthError("Your current password is not correct.");
     const { password } = validateCredentials(row.email, next);
     this.db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(await hashPassword(password), userId);

@@ -3,8 +3,8 @@
 // returned. It is deterministic and needs no model, so the full agent
 // experience (trace, approvals, letters, reminders) works without a key.
 
-import { addDuration, daysBetween, findDates } from "../extract/parsers.ts";
-import { tokenize } from "../search/text.ts";
+import { addDays, daysBetween, findDates } from "../extract/parsers.ts";
+import { expandQuery, tokenize } from "../search/text.ts";
 import type { AgentEngine, Decision, Observation, ToolCall } from "./engine.ts";
 import type { ToolContext } from "./tools.ts";
 
@@ -174,7 +174,7 @@ function planLetter(state: PlannerState, ctx: ToolContext, kind: "cancellation" 
   const deadline = doc.deadlines.find((d) => d.status === "open" && (kind === "cancellation" ? d.kind === "cancellation" : d.kind === "response"));
   const reminder = last(state, "create_reminder");
   if (letter.ok && deadline && deadline.days_left >= 0 && !reminder) {
-    const remindOn = deadline.days_left > 3 ? addDuration(deadline.date, 3, -1) : ctx.today;
+    const remindOn = deadline.days_left > 3 ? addDays(deadline.date, -3) : ctx.today;
     return tools(
       "Make sure the letter goes out in time",
       call("create_reminder", { title: `Send ${kind} letter to ${doc.issuer ?? doc.title}`, date: remindOn, document_id: doc.id, note: `Last day: ${deadline.date}` }),
@@ -263,10 +263,10 @@ function planDeadlines(state: PlannerState, ctx: ToolContext): Decision {
 export function reminderDate(goal: string, today: string): string | null {
   const explicit = findDates(goal)[0]?.date;
   if (explicit) return explicit;
-  if (/\b(tomorrow|morgen)\b/i.test(goal)) return addDuration(today, 1);
-  if (/\b(next week|volgende week)\b/i.test(goal)) return addDuration(today, 7);
+  if (/\b(tomorrow|morgen)\b/i.test(goal)) return addDays(today, 1);
+  if (/\b(next week|volgende week)\b/i.test(goal)) return addDays(today, 7);
   const inN = /\bin (\d+) (days?|dagen|weeks?|weken)\b/i.exec(goal);
-  if (inN) return addDuration(today, Number(inN[1]) * (/week|weken/i.test(inN[2]!) ? 7 : 1));
+  if (inN) return addDays(today, Number(inN[1]) * (/week|weken/i.test(inN[2]!) ? 7 : 1));
   return null;
 }
 
@@ -283,7 +283,7 @@ function planRemind(state: PlannerState, ctx: ToolContext): Decision {
   let date = reminderDate(state.goal, ctx.today);
   // "remind me about the gym" with no date: a few days before its next open deadline.
   const next = doc?.deadlines.filter((d) => d.status === "open" && d.days_left >= 0).sort((a, b) => a.days_left - b.days_left)[0];
-  if (!date && next) date = next.days_left > 3 ? addDuration(next.date, 3, -1) : ctx.today;
+  if (!date && next) date = next.days_left > 3 ? addDays(next.date, -3) : ctx.today;
   if (!date) return answer(`When should I remind you? Say a date, like "remind me on 15 January about ${subject}".`);
   if (!reminder) {
     return tools("Schedule the reminder", call("create_reminder", { title: next && !reminderDate(state.goal, ctx.today) ? `${next.title} (${next.date})` : subject.charAt(0).toUpperCase() + subject.slice(1), date, document_id: doc?.id ?? null, note: state.goal }));
@@ -303,15 +303,16 @@ function planQa(state: PlannerState): Decision {
   if (!doc) return tools(`Check the facts in "${top.title}"`, call("get_document", { document_id: top.document_id }));
   const data = doc.data as DocData;
 
-  // Sentences from the passages that share the most words with the question.
-  const q = new Set(tokenize(state.goal));
+  // Sentences from the passages that share the most words with the question,
+  // counting English-Dutch synonyms ("deductible" ~ "eigen risico") at a lower weight.
+  const weights = expandQuery(tokenize(state.goal));
   const sentences: { text: string; doc: number; page: number; score: number }[] = [];
   passages.slice(0, 4).forEach((p, rank) => {
     for (const s of p.text.split(/(?<=[.!?])\s+|\n+/)) {
       const t = s.trim();
       if (t.length < 8 || t.length > 260) continue;
-      const overlap = tokenize(t).filter((w) => q.has(w)).length;
-      if (overlap) sentences.push({ text: t, doc: p.document_id, page: p.page, score: overlap / (1 + rank * 0.5) });
+      const overlap = [...new Set(tokenize(t))].reduce((sum, w) => sum + (weights.get(w) ?? 0), 0);
+      if (overlap >= 0.7) sentences.push({ text: t, doc: p.document_id, page: p.page, score: overlap / (1 + rank * 0.5) });
     }
   });
   const best = sentences.sort((a, b) => b.score - a.score).slice(0, 3);
@@ -319,8 +320,11 @@ function planQa(state: PlannerState): Decision {
   if (/\b(when|wanneer|date|datum|until|tot|deadline|end|ends|eindigt)\b/i.test(state.goal)) {
     for (const d of data.deadlines.filter((x) => x.status === "open")) facts.push(`${d.title}: **${d.date}** (${when(d.days_left)})`);
   }
-  if (/\b(how much|hoeveel|cost|kost|price|prijs|pay|betaal|amount|bedrag)\b/i.test(state.goal)) {
-    for (const a of data.amounts.slice(0, 3)) facts.push(`${a.label}: **${money(a.value)}**${a.period === "once" ? "" : ` per ${a.period}`} ${cite(data.id, a.page)}`);
+  // Amounts when the question asks about money, or names the amount ("deductible", "premium").
+  const asksMoney = /\b(how much|hoeveel|cost|kost|price|prijs|pay|betaal|amount|bedrag)\b/i.test(state.goal);
+  const named = data.amounts.filter((a) => tokenize(a.label).some((w) => weights.get(w) === 1));
+  for (const a of named.length ? named : asksMoney ? data.amounts.slice(0, 3) : []) {
+    facts.push(`${a.label}: **${money(a.value)}**${a.period === "once" ? "" : ` per ${a.period}`} ${cite(data.id, a.page)}`);
   }
   const lead = `From **${top.title}**${data.issuer ? ` (${data.issuer})` : ""}:`;
   const quoted = best.map((s) => `- "${s.text}" ${cite(s.doc, s.page)}`);

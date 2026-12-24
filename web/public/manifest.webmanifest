@@ -1,0 +1,10 @@
+{
+  "name": "Paperpilot",
+  "short_name": "Paperpilot",
+  "description": "Your life-admin agent",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#3b3fd8",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

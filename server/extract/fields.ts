@@ -95,9 +95,13 @@ const DATE_CONTEXT: [DateKind, RegExp][] = [
 
 const sentenceAround = (text: string, index: number, length: number): string => {
   const start = Math.max(text.lastIndexOf("\n", index) + 1, text.lastIndexOf(". ", index) + 2, 0);
-  let end = text.indexOf("\n", index + length);
-  if (end < 0) end = text.length;
-  return text.slice(start, end).trim().slice(0, 220);
+  // Run to the end of the sentence, across PDF line wraps, but stop at a
+  // line that ends without punctuation (the next field of a form).
+  const rest = text.slice(index + length, index + length + 220);
+  const stop = /[.!?](?=\s|$)|\n(?=[A-Z\p{Lu}][^\n]*:)|\n\n/u.exec(rest);
+  const lineEnd = rest.search(/\n/);
+  const end = index + length + (stop ? stop.index + (stop[0] === "." || stop[0] === "!" || stop[0] === "?" ? 1 : 0) : lineEnd < 0 ? rest.length : lineEnd);
+  return text.slice(start, end).replace(/\s*\n\s*/g, " ").trim().slice(0, 220);
 };
 
 function dateKind(text: string, index: number): DateKind | null {
@@ -198,7 +202,7 @@ export function primaryAmount(fields: ExtractedFields, type: DocType): Amount | 
 }
 
 export function monthlyCost(fields: ExtractedFields, type: DocType): number | null {
-  if (type === "payslip" || type === "receipt" || type === "tax") return null;
+  if (type === "payslip" || type === "tax") return null;
   const recurring = fields.amounts.find((x) => x.period !== "once" && x.label !== "VAT" && x.label !== "Deductible");
   if (!recurring) return null;
   const m = toMonthly(recurring.value, recurring.period);

@@ -27,6 +27,8 @@ interface Route {
 // Pages load on demand so the first paint only fetches the shell.
 const routes: Route[] = [
   { pattern: /^\/$/, page: async () => (await import("./pages/home.ts")).homePage, nav: "home" },
+  { pattern: /^\/documents$/, page: async () => (await import("./pages/documents.ts")).documentsPage, nav: "documents" },
+  { pattern: /^\/documents\/(?<id>\d+)$/, page: async () => (await import("./pages/document.ts")).documentPage, nav: "documents" },
 ];
 
 const NAV = [

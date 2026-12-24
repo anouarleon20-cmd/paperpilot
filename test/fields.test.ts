@@ -85,3 +85,9 @@ test("reads the sender from an email and recognises known issuers", () => {
   assert.equal(findIssuer(page("From: StreamFlix Billing\nSubject: Price update"), null), "StreamFlix");
   assert.equal(findIssuer(page("Uw factuur van Ziggo voor december"), null), "Ziggo");
 });
+
+test("labels fees and keeps them out of the primary amount", () => {
+  const f = extractFields(page("Maandbedrag € 124,50 per maand.\nBij tussentijdse opzegging brengen wij een opzegvergoeding van € 50,00 in rekening."));
+  assert.deepEqual(f.amounts.map((a) => a.label), ["Monthly amount", "Fee"]);
+  assert.equal(primaryAmount(f, "contract")?.value, 124.5);
+});

@@ -125,6 +125,7 @@ const AMOUNT_LABELS: [RegExp, string][] = [
   [/(maandbedrag|per maand|monthly|maandtermijn|voorschot)/i, "Monthly amount"],
   [/(totaal|total|te betalen|amount due|balance due|openstaand)/i, "Total"],
   [/(eigen risico|deductible)/i, "Deductible"],
+  [/(vergoeding|boete|administratiekosten|fee|penalty|charge of)/i, "Fee"],
   [/(btw|vat|tax)/i, "VAT"],
 ];
 
@@ -192,7 +193,7 @@ export function extractFields(pages: Page[]): ExtractedFields {
 
 /** The one amount that best describes the document (the bill total, the monthly fee...). */
 export function primaryAmount(fields: ExtractedFields, type: DocType): Amount | null {
-  const a = fields.amounts.filter((x) => x.label !== "VAT" && x.label !== "Deductible");
+  const a = fields.amounts.filter((x) => x.label !== "VAT" && x.label !== "Deductible" && x.label !== "Fee");
   if (a.length === 0) return null;
   const by = (label: string) => a.find((x) => x.label === label);
   if (type === "payslip") return by("Net pay") ?? a[0]!;
@@ -210,7 +211,9 @@ export function monthlyCost(fields: ExtractedFields, type: DocType): number | nu
 }
 
 export function issuedOn(fields: ExtractedFields): string | null {
-  return fields.dates.find((d) => d.kind === "issued")?.date ?? fields.dates[0]?.date ?? null;
+  // A document is dated by its letter date, never by a future end or due date.
+  const today = new Date().toISOString().slice(0, 10);
+  return fields.dates.find((d) => d.kind === "issued" && d.date <= today)?.date ?? fields.dates.find((d) => d.date <= today)?.date ?? null;
 }
 
 // ── deadlines ───────────────────────────────────────────────────────────

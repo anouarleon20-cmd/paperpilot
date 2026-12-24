@@ -29,6 +29,8 @@ const routes: Route[] = [
   { pattern: /^\/$/, page: async () => (await import("./pages/home.ts")).homePage, nav: "home" },
   { pattern: /^\/documents$/, page: async () => (await import("./pages/documents.ts")).documentsPage, nav: "documents" },
   { pattern: /^\/documents\/(?<id>\d+)$/, page: async () => (await import("./pages/document.ts")).documentPage, nav: "documents" },
+  { pattern: /^\/assistant$/, page: async () => (await import("./pages/assistant.ts")).assistantPage, nav: "assistant" },
+  { pattern: /^\/assistant\/(?<id>\d+)$/, page: async () => (await import("./pages/assistant.ts")).assistantPage, nav: "assistant" },
 ];
 
 const NAV = [

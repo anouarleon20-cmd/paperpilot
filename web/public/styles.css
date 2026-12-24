@@ -386,3 +386,19 @@ a.ev:hover { text-decoration: none; filter: brightness(0.97); }
 .agenda-list li.bad .tiny { color: var(--bad); }
 @media (max-width: 1000px) { .cal-layout { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .day { min-height: 58px; } .day .ev { font-size: 0; height: 6px; padding: 0; } .quick-add { flex-wrap: wrap; } .quick-add input[type="text"] { flex-basis: 100%; } }
+
+/* ── letters & settings ───────────────────────────────────────────────── */
+
+.letters { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.letter-list ul { list-style: none; margin: 0; padding: 8px; }
+.letter-list button { display: grid; gap: 4px; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); font: inherit; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.letter-list button:hover { background: var(--surface-2); }
+.letter-list button.on { background: var(--primary-soft); }
+.letter-editor { padding: 18px 20px; }
+.letter-editor > input { font-weight: 700; font-size: 1.05rem; margin-bottom: 10px; }
+.letter-body { min-height: 440px; resize: vertical; font: 0.95rem/1.7 Georgia, "Times New Roman", serif; padding: 22px 26px; background: var(--surface); }
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.sep { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+.activity { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow: auto; }
+.activity li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 960px) { .letters, .settings { grid-template-columns: 1fr; } .letter-body { min-height: 320px; padding: 14px; } }

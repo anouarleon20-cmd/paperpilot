@@ -1,0 +1,19 @@
+# docker compose up  ->  http://localhost:4400
+# Load the demo account inside the container:
+#   docker compose exec paperpilot node scripts/demo.ts
+services:
+  paperpilot:
+    build: .
+    ports:
+      - "127.0.0.1:4400:4400"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PAPERPILOT_MODEL: ${PAPERPILOT_MODEL:-claude-opus-5-5}
+      # Behind an HTTPS proxy, mark the session cookie Secure:
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    volumes:
+      - paperpilot-data:/data
+    restart: unless-stopped
+
+volumes:
+  paperpilot-data:

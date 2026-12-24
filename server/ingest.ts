@@ -86,11 +86,13 @@ export async function processDocument(deps: IngestDeps, userId: number, id: numb
       fields,
       summary: summarize(docType, fields, issuer, pages),
       monthlyCost: monthlyCost(fields, docType),
-      status: "ready",
+      // Stays "processing" until the index and deadlines exist too.
+      status: "processing",
       error: parsed.needsVision && !ai ? "No text layer (scanned). Enable Claude to read scans." : null,
     });
     await indexDocument(store, deps.embedder, userId, id, title, pages);
     store.replaceDeadlines(userId, id, deriveDeadlines(docType, fields, issuer));
+    store.updateDocument(userId, id, { status: "ready" });
     const ready = store.getDocument(userId, id)!;
     const suggested = runAutopilot(store, userId, ready);
     store.log(userId, "system", "processed", `Read ${title}: ${ready.summary}${suggested ? ` (${suggested} suggestion${suggested > 1 ? "s" : ""})` : ""}`);

@@ -60,13 +60,20 @@ export function runAutopilot(store: Store, userId: number, doc: DocumentDetail, 
   for (const s of subscriptions(store, userId)) {
     if (!s.priceChange || s.priceChange.documentId !== doc.id) continue;
     const yearly = (s.priceChange.to - s.priceChange.from) * 12;
+    const objectBy = store.deadlines(userId, { documentId: doc.id }).find((d) => d.kind === "response" && daysBetween(now, d.date) >= 0)?.date ?? null;
     add({
       documentId: doc.id,
       kind: "price_rise",
       title: `${s.issuer} is raising your price ${s.priceChange.pct}%`,
-      detail: `${money(s.priceChange.from)} → ${money(s.priceChange.to)} a month, ${money(yearly)} more a year.${s.cancelBy ? ` You can cancel until ${s.cancelBy}.` : ""} I can draft a cancellation letter for you to review.`,
+      // A rent increase or a decision with an objection window calls for an
+      // objection, not for leaving; anything else can be cancelled.
+      detail: `${money(s.priceChange.from)} → ${money(s.priceChange.to)} a month, ${money(yearly)} more a year.${objectBy ? ` You can object until ${objectBy}.` : s.cancelBy ? ` You can cancel until ${s.cancelBy}.` : ""} I can draft ${objectBy ? "an objection" : "a cancellation"} letter for you to review.`,
       tool: "draft_letter",
-      input: { kind: "cancellation", document_id: doc.id, reason: `the price increase from ${money(s.priceChange.from)} to ${money(s.priceChange.to)} per month` },
+      input: {
+        kind: objectBy ? "objection" : "cancellation",
+        document_id: doc.id,
+        reason: objectBy ? `the proposed increase from ${money(s.priceChange.from)} to ${money(s.priceChange.to)} per month is higher than I can accept` : `the price increase from ${money(s.priceChange.from)} to ${money(s.priceChange.to)} per month`,
+      },
       dedupeKey: `price:${doc.id}`,
     });
   }

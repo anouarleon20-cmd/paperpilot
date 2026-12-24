@@ -103,3 +103,12 @@ test("Claude extraction keeps only facts whose quote is on the cited page", asyn
   assert.equal(params.fallbacks, "default");
   assert.equal((params.output_config as { format: { type: string } }).format.type, "json_schema");
 });
+
+test("a rent increase with an objection window suggests an objection letter", async () => {
+  const { store, user, deps } = await setup();
+  await ingest(deps, user.id, "huur.txt", Buffer.from("Woonstede Verhuur B.V.\nHuurovereenkomst\nDatum: 1 januari 2026\nHuur: € 1.250,00 per maand"));
+  await ingest(deps, user.id, "verhoging.txt", Buffer.from(`Woonstede Verhuur B.V.\nDagtekening: ${future(-5)}\nUw nieuwe huur wordt € 1.312,50 per maand.\nBent u het niet eens? Dan kunt u binnen zes weken na de dagtekening bezwaar maken.`));
+  const s = store.suggestions(user.id).find((x) => x.kind === "price_rise")!;
+  assert.equal(s.input.kind, "objection");
+  assert.match(s.detail, /You can object until/);
+});

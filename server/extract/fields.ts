@@ -155,7 +155,7 @@ export function extractFields(pages: Page[]): ExtractedFields {
       if (/(stilzwijgend|automatisch verlengd|wordt (daarna )?(automatisch )?verlengd|automatically renew|auto-?renew|renews automatically|rolling (monthly|contract))/i.test(text)) autoRenews = true;
       else if (/(eindigt automatisch|wordt niet verlengd|does not renew|will not renew|ends automatically)/i.test(text)) autoRenews = false;
     }
-    reference ??= /(factuurnummer|klantnummer|polisnummer|kenmerk|contractnummer|invoice (?:number|no\.?)|reference|policy number|account number)\s*:?\s*([A-Z0-9][A-Z0-9-/]{3,24})/i.exec(text)?.[2] ?? null;
+    reference ??= /(factuurnummer|klantnummer|polisnummer|lidnummer|lidmaatschapsnummer|abonnementsnummer|ordernummer|kenmerk|contractnummer|member(?:ship)? (?:number|no.?)|customer (?:number|no.?)|invoice (?:number|no\.?)|reference|policy number|account number)\s*:?\s*([A-Z0-9][A-Z0-9-/]{3,24})/i.exec(text)?.[2] ?? null;
   }
 
   // Contract term without an explicit end date: end = start + term.

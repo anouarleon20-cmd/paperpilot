@@ -169,12 +169,12 @@ export function detectLanguage(text: string): "en" | "nl" | "unknown" {
   const words = text.toLowerCase().match(/[a-zà-ü]+/g) ?? [];
   let nl = 0;
   let en = 0;
-  const NL = new Set(["de", "het", "een", "van", "en", "voor", "uw", "je", "is", "met", "op", "niet", "wij", "bij", "aan", "deze", "wordt", "tot", "maand", "betalen"]);
-  const EN = new Set(["the", "and", "of", "to", "your", "you", "is", "for", "with", "on", "not", "we", "this", "will", "be", "by", "month", "pay", "please", "our"]);
+  const NL = new Set(["de", "het", "een", "van", "en", "voor", "uw", "je", "is", "met", "op", "niet", "wij", "bij", "aan", "deze", "wordt", "tot", "maand", "betalen", "maanden", "daarna", "looptijd", "opzegtermijn", "verlengd", "bedrag", "factuur", "geachte", "ons", "per maand"]);
+  const EN = new Set(["the", "and", "of", "to", "your", "you", "is", "for", "with", "on", "not", "we", "this", "will", "be", "by", "month", "pay", "please", "our", "months", "invoice", "dear", "notice", "date", "after", "per month"]);
   for (const w of words) {
     if (NL.has(w)) nl++;
     if (EN.has(w)) en++;
   }
-  if (nl + en < 5) return "unknown";
+  if (nl + en < 3) return "unknown";
   return nl > en ? "nl" : "en";
 }

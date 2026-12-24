@@ -183,3 +183,57 @@ label.field { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; col
 @media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .auth-hero { padding: 28px 20px; } .paper-stack { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ── home ─────────────────────────────────────────────────────────────── */
+
+.agent-box { background: linear-gradient(135deg, var(--primary-soft), var(--surface) 70%); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 22px; }
+.agent-box form { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 6px 6px 14px; box-shadow: var(--shadow-sm); }
+.agent-box input { border: 0; box-shadow: none !important; padding: 8px 0; font-size: 1.02rem; background: transparent; }
+.agent-icon { color: var(--primary); display: grid; }
+.agent-icon svg { width: 22px; height: 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat { padding: 16px 18px; display: grid; gap: 2px; }
+.stat b { font-size: 1.45rem; letter-spacing: -0.02em; }
+.stat.warn b { color: var(--warn); }
+.stat.accent b { color: var(--accent); }
+
+.suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.suggestion { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; transition: opacity 0.25s, transform 0.25s; }
+.suggestion.leaving { opacity: 0; transform: scale(0.97); }
+
+.home-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; margin-top: 28px; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 10px 0 10px 12px; border-left: 3px solid var(--line); }
+.timeline li + li { border-top: 1px dashed var(--line); }
+.timeline li.warn { border-left-color: var(--warn); }
+.timeline li.bad { border-left-color: var(--bad); }
+.timeline .when b { display: block; }
+.timeline .when span { font-size: 0.78rem; color: var(--muted); }
+.timeline li.bad .when span { color: var(--bad); font-weight: 650; }
+.timeline .t-title { color: var(--ink); font-weight: 600; }
+.timeline .quote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52ch; margin-top: 2px; }
+
+.spending { display: grid; gap: 16px; }
+.donut-wrap { display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; }
+.donut { width: 140px; height: 140px; }
+.donut-total { font: 700 15px var(--sans); fill: var(--ink); }
+.donut-label { font: 11px var(--sans); fill: var(--muted); }
+.legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.86rem; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.legend b { margin-left: auto; }
+.subs { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.subs li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.subs a { color: var(--ink); font-weight: 600; }
+
+.run-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; color: var(--ink); border-bottom: 1px solid var(--line); }
+.run-row:last-child { border-bottom: 0; }
+.run-row:hover { background: var(--surface-2); text-decoration: none; }
+.run-row svg { width: 18px; height: 18px; color: var(--primary); }
+
+@media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, 1fr); } .home-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } .agent-box form .btn span, .agent-box form .btn svg { display: none; } }

@@ -69,10 +69,11 @@ export interface DocumentSummary {
   createdAt: string;
   /** Monthly cost if this is a recurring charge. */
   monthlyCost: number | null;
+  /** One line: what it is, the key amount and dates. */
+  summary: string;
 }
 
 export interface DocumentDetail extends DocumentSummary {
-  summary: string;
   fields: ExtractedFields;
   text: { page: number; text: string }[];
 }

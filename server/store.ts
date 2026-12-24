@@ -54,6 +54,7 @@ function toSummary(r: Row): DocumentSummary {
     language: r.language as DocumentSummary["language"],
     createdAt: r.created_at as string,
     monthlyCost: (r.monthly_cost as number) ?? null,
+    summary: r.summary as string,
   };
 }
 
@@ -126,7 +127,7 @@ export class Store {
   getDocument(userId: number, id: number): DocumentDetail | null {
     const r = this.db.prepare("SELECT * FROM documents WHERE id = ? AND user_id = ?").get(id, userId) as Row | undefined;
     if (!r) return null;
-    return { ...toSummary(r), summary: r.summary as string, fields: json(r.fields_json, EMPTY_FIELDS), text: json(r.pages_json, []) };
+    return { ...toSummary(r), fields: json(r.fields_json, EMPTY_FIELDS), text: json(r.pages_json, []) };
   }
 
   storagePath(userId: number, id: number): { storage: string; mime: string; filename: string } | null {

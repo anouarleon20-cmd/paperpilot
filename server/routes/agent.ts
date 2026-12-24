@@ -34,8 +34,9 @@ export function agentRoutes(router: Router, deps: RouteDeps): void {
       if (!run) throw new HttpError(404, "Run not found");
       const sse = openSse(res);
       for (const step of run.steps) sse.send("step", step);
-      sse.send("status", { status: run.status });
+      // Answer before status: clients close the stream once the status is final.
       if (run.status === "done") sse.send("answer", { answer: run.answer, citations: run.citations });
+      sse.send("status", { status: run.status });
       const terminal = (s: string) => s === "done" || s === "failed" || s === "cancelled";
       if (terminal(run.status)) {
         sse.end();

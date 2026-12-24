@@ -39,7 +39,7 @@ test("runs the agent over HTTP with a live trace and approvals", async () => {
   const replay = (stream.data as string).split("\n\n").filter((b) => b.startsWith("event:")).map((b) => b.split("\n")[0]!.slice(7));
   assert.equal(replay[0], "step");
   assert.ok(replay.includes("answer"));
-  assert.equal(replay.at(-2), "status");
+  assert.deepEqual(replay.slice(-2), ["answer", "status"], "the answer arrives before the final status");
 
   const letters = app.store.letters((await c("GET", "/api/me")).data.user.id);
   assert.equal(letters.length, 1);

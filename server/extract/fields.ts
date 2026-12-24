@@ -53,7 +53,7 @@ export function categorize(text: string, type: DocType): string {
   if (/\b(energie|energy|stroom|electricity|gas|kwh|warmte)\b/.test(t)) return "Energy";
   if (/\b(huur|rent|tenancy|verhuurder|landlord|huurovereenkomst)\b/.test(t)) return "Housing";
   if (/\b(internet|mobiel|mobile|sim|telefoon|phone|glasvezel|fibre|broadband|tv-pakket)\b/.test(t)) return "Telecom";
-  if (/\b(streaming|netflix|spotify|films?|series|music|muziek)\b/.test(t)) return "Streaming";
+  if (/\b(stream\w*|netflix|spotify|films?|series|music|muziek)\b/.test(t)) return "Streaming";
   if (/\b(sportschool|gym|fitness)\b/.test(t)) return "Fitness";
   if (/\b(zorgverzekering|health insurance|zorg|eigen risico)\b/.test(t)) return "Health";
   if (type === "insurance") return "Insurance";

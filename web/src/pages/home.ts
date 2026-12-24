@@ -20,7 +20,13 @@ const SUGGESTION_STYLE: Record<Suggestion["kind"], { icon: string; cls: string; 
 const CATEGORY_COLORS = ["#3b3fd8", "#ff7a59", "#18865b", "#b86e00", "#7a3fd8", "#0e8fb3", "#c93c3c", "#5f6680"];
 
 export const homePage: Page = async ({ root, me, navigate, refreshNav }) => {
-  const head = h("div", { class: "page-head" }, h("div", {}, h("h1", {}, greeting(me.user.name || me.user.email)), h("p", { id: "home-sub" }, "Checking your paperwork…")));
+  const head = h(
+    "div",
+    { class: "page-head" },
+    h("div", {}, h("h1", {}, greeting(me.user.name || me.user.email)), h("p", { id: "home-sub" }, "Checking your paperwork…")),
+    // The phone tab bar has no room for Settings.
+    h("a", { class: "icon-btn mobile-only", href: "/settings", "data-link": true, "aria-label": "Settings", title: "Settings" }, icon("settings")),
+  );
   const body = h("div", {}, h("div", { class: "skeleton", style: "height: 140px" }));
   root.append(head, agentBox(navigate), body);
 

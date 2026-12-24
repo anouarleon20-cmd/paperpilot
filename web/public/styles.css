@@ -402,3 +402,6 @@ a.ev:hover { text-decoration: none; filter: brightness(0.97); }
 .activity { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow: auto; }
 .activity li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 960px) { .letters, .settings { grid-template-columns: 1fr; } .letter-body { min-height: 320px; padding: 14px; } }
+
+.mobile-only { display: none; }
+@media (max-width: 860px) { .mobile-only { display: inline-grid; } .page-head:has(.mobile-only) { flex-wrap: nowrap; align-items: flex-start; } }

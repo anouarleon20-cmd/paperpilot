@@ -38,6 +38,9 @@ export interface ExtractedDate extends Source {
 export interface NoticePeriod extends Source {
   days: number;
   label: string;
+  /** The period in its own unit; absent (days) when Claude extracted it. */
+  count?: number;
+  unit?: "day" | "week" | "month" | "year";
 }
 
 export interface ExtractedFields {

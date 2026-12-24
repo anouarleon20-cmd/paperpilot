@@ -3,7 +3,7 @@
 // Both agent engines (Claude and the offline planner) use this registry.
 
 import type { LetterKind, Passage, User } from "../../shared/types.ts";
-import { addDuration, daysBetween } from "../extract/parsers.ts";
+import { addDays, addMonths, daysBetween } from "../extract/parsers.ts";
 import { subscriptions } from "../insights.ts";
 import type { Embedder } from "../search/embed.ts";
 import { searchPassages } from "../search/index.ts";
@@ -135,7 +135,7 @@ export const TOOLS: Tool[] = [
     describe: (i) => `Check deadlines for the next ${String(i.days_ahead)} days`,
     run(input, ctx) {
       const days = Math.min(730, Math.max(1, num(input.days_ahead, "days_ahead")));
-      const items = ctx.store.deadlines(ctx.user.id, { from: addDuration(ctx.today, 31, -1), to: addDuration(ctx.today, days) });
+      const items = ctx.store.deadlines(ctx.user.id, { from: addDays(ctx.today, -31), to: addDays(ctx.today, days) });
       return {
         summary: `${items.length} open deadlines`,
         data: items.map((d) => ({ id: d.id, document_id: d.documentId, document: d.documentTitle, kind: d.kind, title: d.title, date: d.date, days_left: daysBetween(ctx.today, d.date), amount: d.amount })),
@@ -175,8 +175,8 @@ export const TOOLS: Tool[] = [
       let d = date(input.date, "date");
       const months = typeof input.months === "number" ? input.months : 0;
       const days = typeof input.days === "number" ? input.days : 0;
-      if (months) d = addDuration(d, Math.abs(months) * 30, months < 0 ? -1 : 1);
-      if (days) d = addDuration(d, Math.abs(days), days < 0 ? -1 : 1);
+      if (months) d = addMonths(d, months);
+      if (days) d = addDays(d, days);
       return { summary: d, data: { date: d, days_from_today: daysBetween(ctx.today, d) } };
     },
   },

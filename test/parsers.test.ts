@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  addDuration,
+  addDays,
+  addMonths,
   daysBetween,
   detectLanguage,
   findAmounts,
@@ -10,6 +11,7 @@ import {
   findIban,
   parseNumber,
   periodNear,
+  shift,
   toMonthly,
 } from "../server/extract/parsers.ts";
 
@@ -57,10 +59,12 @@ test("detects the billing period around an amount", () => {
 test("durations, calendar-aware date arithmetic and IBAN masking", () => {
   assert.deepEqual(findDurations("opzegtermijn van één maand; respond within 30 days; binnen zes weken").map((d) => d.days), [30, 30, 42]);
   assert.equal(findDurations("one month's notice")[0]!.label, "1 month");
-  assert.equal(addDuration("2027-01-31", 30), "2027-02-28");
-  assert.equal(addDuration("2027-03-31", 30, -1), "2027-02-28");
-  assert.equal(addDuration("2026-06-30", 365), "2027-06-30");
-  assert.equal(addDuration("2026-12-20", 42), "2027-01-31");
+  assert.equal(addMonths("2027-01-31", 1), "2027-02-28");
+  assert.equal(addMonths("2027-03-31", -1), "2027-02-28");
+  assert.equal(addMonths("2026-06-30", 12), "2027-06-30");
+  assert.equal(addDays("2026-12-20", 42), "2027-01-31");
+  assert.equal(shift("2027-02-03", { count: 30, unit: "day" }, -1), "2027-01-04", "30 days is not a month");
+  assert.equal(shift("2027-02-03", { count: 1, unit: "month" }, -1), "2027-01-03");
   assert.equal(daysBetween("2026-12-24", "2027-01-01"), 8);
   assert.equal(findIban("IBAN: NL91 ABNA 0417 1643 00 t.n.v."), "NL91 •••• •••• 4300");
   assert.equal(detectLanguage("Wij hebben uw betaling van de maand ontvangen en het is voor deze factuur"), "nl");

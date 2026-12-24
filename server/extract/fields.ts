@@ -4,7 +4,7 @@
 // Every value keeps the page and the sentence it came from.
 
 import type { Amount, DateKind, DeadlineKind, DocType, ExtractedDate, ExtractedFields, NoticePeriod, Source } from "../../shared/types.ts";
-import { addDuration, detectLanguage, findAmounts, findDates, findDurations, findIban, periodNear, toMonthly } from "./parsers.ts";
+import { addDays, detectLanguage, findAmounts, findDates, findDurations, findIban, periodNear, shift, toMonthly } from "./parsers.ts";
 
 export interface Page {
   page: number;
@@ -151,7 +151,7 @@ export function extractFields(pages: Page[]): ExtractedFields {
       for (const dur of findDurations(text)) {
         const ctx = text.slice(Math.max(0, dur.index - 90), dur.index + dur.length + 20);
         if (/(opzegtermijn|opzeggen|notice|cancel)/i.test(ctx) && !/(looptijd|minimum term|contract term|duur)/i.test(text.slice(Math.max(0, dur.index - 40), dur.index))) {
-          notice = { days: dur.days, label: dur.label, page, quote: sentenceAround(text, dur.index, dur.length) };
+          notice = { days: dur.days, label: dur.label, count: dur.count, unit: dur.unit, page, quote: sentenceAround(text, dur.index, dur.length) };
           break;
         }
       }
@@ -169,7 +169,7 @@ export function extractFields(pages: Page[]): ExtractedFields {
     for (const { page, text } of pages) {
       const term = findDurations(text).find((d) => /(looptijd|minimum term|contract term|duur van|term of|voor de duur)/i.test(text.slice(Math.max(0, d.index - 50), d.index)));
       if (term) {
-        dates.push({ kind: "end", date: addDuration(addDuration(start.date, term.days), 1, -1), page, quote: sentenceAround(text, term.index, term.length) });
+        dates.push({ kind: "end", date: addDays(shift(start.date, term), -1), page, quote: sentenceAround(text, term.index, term.length) });
         break;
       }
     }
@@ -182,7 +182,7 @@ export function extractFields(pages: Page[]): ExtractedFields {
       for (const dur of findDurations(text)) {
         const ctx = text.slice(Math.max(0, dur.index - 60), dur.index + dur.length + 60);
         if (/(binnen|within)\s*$/i.test(text.slice(Math.max(0, dur.index - 10), dur.index)) && /(dagtekening|datum van deze brief|date of this (letter|notice)|of receiving|na ontvangst|bezwaar|respond|reageren|object)/i.test(ctx)) {
-          dates.push({ kind: "deadline", date: addDuration(issued.date, dur.days), page, quote: sentenceAround(text, dur.index, dur.length) });
+          dates.push({ kind: "deadline", date: shift(issued.date, dur), page, quote: sentenceAround(text, dur.index, dur.length) });
         }
       }
     }
@@ -240,7 +240,7 @@ export function deriveDeadlines(type: DocType, fields: ExtractedFields, issuer: 
   const end = fields.dates.filter((x) => x.kind === "end").sort((a, b) => b.date.localeCompare(a.date))[0];
   if (end && (type === "contract" || type === "insurance")) {
     if (fields.notice) {
-      out.push({ kind: "cancellation", title: `Last day to cancel ${who} (${fields.notice.label} notice)`, date: addDuration(end.date, fields.notice.days, -1), amount: null, source: src(fields.notice) });
+      out.push({ kind: "cancellation", title: `Last day to cancel ${who} (${fields.notice.label} notice)`, date: shift(end.date, { count: fields.notice.count ?? fields.notice.days, unit: fields.notice.unit ?? "day" }, -1), amount: null, source: src(fields.notice) });
     }
     out.push(
       fields.autoRenews

@@ -3,7 +3,7 @@
 // approves with one click. Nothing is done without that click.
 
 import type { DocumentDetail } from "../shared/types.ts";
-import { addDuration, daysBetween } from "./extract/parsers.ts";
+import { addDays, daysBetween } from "./extract/parsers.ts";
 import { subscriptions } from "./insights.ts";
 import { today, type Store } from "./store.ts";
 
@@ -20,7 +20,7 @@ export function runAutopilot(store: Store, userId: number, doc: DocumentDetail, 
     if (left < 0) continue;
     if (d.kind === "cancellation" && left <= 180) {
       // Remind two weeks ahead, or tomorrow if that has already passed.
-      const remindOn = left > 14 ? addDuration(d.date, 14, -1) : addDuration(now, 1);
+      const remindOn = left > 14 ? addDays(d.date, -14) : addDays(now, 1);
       add({
         documentId: doc.id,
         kind: "cancel",
@@ -32,7 +32,7 @@ export function runAutopilot(store: Store, userId: number, doc: DocumentDetail, 
       });
     }
     if (d.kind === "payment") {
-      const remindOn = left > 3 ? addDuration(d.date, 3, -1) : now;
+      const remindOn = left > 3 ? addDays(d.date, -3) : now;
       add({
         documentId: doc.id,
         kind: "pay",
@@ -50,7 +50,7 @@ export function runAutopilot(store: Store, userId: number, doc: DocumentDetail, 
         title: `${d.title}: ${d.date}`,
         detail: `You have ${left} days. I can remind you a week before.`,
         tool: "create_reminder",
-        input: { title: d.title, date: left > 7 ? addDuration(d.date, 7, -1) : now, document_id: doc.id },
+        input: { title: d.title, date: left > 7 ? addDays(d.date, -7) : now, document_id: doc.id },
         dedupeKey: `respond:${doc.id}:${d.date}`,
       });
     }

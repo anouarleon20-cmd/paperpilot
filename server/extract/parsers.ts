@@ -105,7 +105,12 @@ const WORD_NUMBERS: Record<string, number> = {
   thirty: 30, dertig: 30,
 };
 
+export type DurationUnit = "day" | "week" | "month" | "year";
+
 export interface Duration {
+  count: number;
+  unit: DurationUnit;
+  /** Approximate length, for sorting and display only. Use `shift` for dates. */
   days: number;
   label: string;
   index: number;
@@ -122,28 +127,35 @@ export function findDurations(text: string): Duration[] {
     const n = /^\d+$/.test(raw) ? Number(raw) : WORD_NUMBERS[raw];
     if (!n) continue;
     const unit = m[3]!.toLowerCase();
-    const per = /^(dag|day)/.test(unit) ? 1 : /^(week|weken)/.test(unit) ? 7 : /^(maand|month)/.test(unit) ? 30 : 365;
-    const unitLabel = per === 1 ? "day" : per === 7 ? "week" : per === 30 ? "month" : "year";
-    out.push({ days: n * per, label: `${n} ${unitLabel}${n > 1 ? "s" : ""}`, index: m.index!, length: m[0].length });
+    const u: DurationUnit = /^(dag|day)/.test(unit) ? "day" : /^(week|weken)/.test(unit) ? "week" : /^(maand|month)/.test(unit) ? "month" : "year";
+    const per = { day: 1, week: 7, month: 30, year: 365 }[u];
+    out.push({ count: n, unit: u, days: n * per, label: `${n} ${u}${n > 1 ? "s" : ""}`, index: m.index!, length: m[0].length });
   }
   return out;
 }
 
-/** Adds a duration the way people mean it: "1 month" from Jan 31 is Feb 28, not Mar 2. */
-export function addDuration(date: string, days: number, sign: 1 | -1 = 1): string {
+export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
-  if (days % 365 === 0 && days >= 365) {
-    d.setUTCFullYear(d.getUTCFullYear() + sign * (days / 365));
-  } else if (days % 30 === 0 && days >= 30) {
-    const day = d.getUTCDate();
-    d.setUTCDate(1);
-    d.setUTCMonth(d.getUTCMonth() + sign * (days / 30));
-    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-    d.setUTCDate(Math.min(day, last));
-  } else {
-    d.setUTCDate(d.getUTCDate() + sign * days);
-  }
+  d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
+}
+
+/** Calendar months, the way people mean them: one month after 31 January is 28 February. */
+export function addMonths(date: string, n: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d.toISOString().slice(0, 10);
+}
+
+/** Moves a date by a duration in its own unit: "30 days" and "1 month" are not the same. */
+export function shift(date: string, d: { count: number; unit: DurationUnit }, sign: 1 | -1 = 1): string {
+  if (d.unit === "day") return addDays(date, sign * d.count);
+  if (d.unit === "week") return addDays(date, sign * 7 * d.count);
+  return addMonths(date, sign * d.count * (d.unit === "year" ? 12 : 1));
 }
 
 export function daysBetween(from: string, to: string): number {

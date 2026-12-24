@@ -4,6 +4,7 @@
 
 import { deflateRawSync, deflateSync } from "node:zlib";
 import { writePdf, type PdfLine } from "../server/docs/pdfwrite.ts";
+import { addDays, addMonths } from "../server/extract/parsers.ts";
 
 const DAY = 86_400_000;
 export const rel = (days: number, from = new Date()): string => new Date(from.getTime() + days * DAY).toISOString().slice(0, 10);
@@ -153,7 +154,7 @@ export function demoFiles(): DemoFile[] {
         ],
         { title: "Energiecontract Nordwind" },
       ),
-      expect: { docType: "contract", issuer: "Nordwind Energie", monthlyCost: 124.5, deadlines: [{ kind: "cancellation", date: rel(58 - 30) }, { kind: "renewal", date: energyEnd }] },
+      expect: { docType: "contract", issuer: "Nordwind Energie", monthlyCost: 124.5, deadlines: [{ kind: "cancellation", date: addMonths(energyEnd, -1) }, { kind: "renewal", date: energyEnd }] },
     },
     {
       filename: "Kabelnet abonnement.pdf",
@@ -226,7 +227,7 @@ export function demoFiles(): DemoFile[] {
         ],
         { title: "Sportschool FitFabriek" },
       ),
-      expect: { docType: "contract", issuer: "FitFabriek", monthlyCost: 29.99, deadlines: [{ kind: "cancellation", date: rel(76 - 30) }, { kind: "renewal", date: gymEnd }] },
+      expect: { docType: "contract", issuer: "FitFabriek", monthlyCost: 29.99, deadlines: [{ kind: "cancellation", date: addMonths(gymEnd, -1) }, { kind: "renewal", date: gymEnd }] },
     },
     {
       filename: "Zorgplus polis.pdf",
@@ -261,7 +262,7 @@ export function demoFiles(): DemoFile[] {
         ],
         { title: "Car insurance renewal" },
       ),
-      expect: { docType: "insurance", issuer: "Autoveilig Insurance", monthlyCost: 51, deadlines: [{ kind: "cancellation", date: rel(41 - 30) }, { kind: "renewal", date: carRenew }] },
+      expect: { docType: "insurance", issuer: "Autoveilig Insurance", monthlyCost: 51, deadlines: [{ kind: "cancellation", date: addDays(carRenew, -30) }, { kind: "renewal", date: carRenew }] },
     },
     {
       filename: "Huurovereenkomst Ruysdaelkade.docx",

@@ -1,0 +1,18 @@
+[
+  { "q": "How much notice do I need to give for my energy contract?", "doc": "Nordwind energiecontract.pdf", "lang": "en→nl" },
+  { "q": "Is there a fee if I cancel the energy contract early?", "doc": "Nordwind energiecontract.pdf", "lang": "en→nl" },
+  { "q": "What is my customer number at Kabelnet?", "doc": "Kabelnet abonnement.pdf", "lang": "en→nl" },
+  { "q": "new price for my internet", "doc": "Kabelnet nieuw tarief.eml", "lang": "en→nl" },
+  { "q": "How do I cancel the gym?", "doc": "FitFabriek lidmaatschap.pdf", "lang": "en→nl" },
+  { "q": "Hoe zeg ik mijn sportschool op?", "doc": "FitFabriek lidmaatschap.pdf", "lang": "nl→nl" },
+  { "q": "What is my deductible for health insurance?", "doc": "Zorgplus polis.pdf", "lang": "en→nl" },
+  { "q": "eigen risico zorgverzekering", "doc": "Zorgplus polis.pdf", "lang": "nl→nl" },
+  { "q": "When does my car insurance renew and what will it cost?", "doc": "Autoveilig car insurance renewal.pdf", "lang": "en→en" },
+  { "q": "How much rent do I pay?", "doc": ["Huurovereenkomst Ruysdaelkade.docx", "Huurverhoging.pdf"], "lang": "en→nl" },
+  { "q": "Can I object to the rent increase?", "doc": "Huurverhoging.pdf", "lang": "en→nl" },
+  { "q": "Bezwaar maken tegen de voorlopige aanslag", "doc": "Belastingdienst voorlopige aanslag.pdf", "lang": "nl→nl" },
+  { "q": "How much tax do I have to pay this year?", "doc": "Belastingdienst voorlopige aanslag.pdf", "lang": "en→nl" },
+  { "q": "When is the phone bill due?", "doc": "Belmobiel invoice December.pdf", "lang": "en→en" },
+  { "q": "What was my net salary in November?", "doc": "Loonstrook november.pdf", "lang": "en→nl" },
+  { "q": "StreamFlix price change", "doc": "StreamFlix price update.eml", "lang": "en→en" }
+]

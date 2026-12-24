@@ -1,0 +1,53 @@
+[
+  {
+    "goal": "Cancel my gym membership",
+    "tools": ["search_documents", "get_document", "draft_letter", "create_reminder"],
+    "writes": ["draft_letter", "create_reminder"],
+    "answer": ["notice period of 1 month", "FF-7781", "in Dutch"],
+    "letter": "Hierbij zeg ik mijn overeenkomst met nummer FF-7781 op"
+  },
+  {
+    "goal": "Ik wil mijn energiecontract opzeggen",
+    "tools": ["search_documents", "get_document", "draft_letter", "create_reminder"],
+    "writes": ["draft_letter", "create_reminder"],
+    "answer": ["Nordwind Energie has a notice period of 1 month", "renews automatically"],
+    "letter": "NW-448812"
+  },
+  {
+    "goal": "Help me object to the tax assessment",
+    "tools": ["search_documents", "get_document", "draft_letter", "create_reminder"],
+    "writes": ["draft_letter", "create_reminder"],
+    "answer": ["You can object until"],
+    "letter": "Hierbij maak ik bezwaar"
+  },
+  {
+    "goal": "Did any of my subscriptions get more expensive?",
+    "tools": ["list_subscriptions"],
+    "writes": [],
+    "answer": ["Woonstede Verhuur", "Kabelnet", "StreamFlix", "more a year"]
+  },
+  {
+    "goal": "How much do I spend on fixed costs?",
+    "tools": ["list_subscriptions"],
+    "writes": [],
+    "answer": ["a month", "Housing", "Energy", "Where you could save"]
+  },
+  {
+    "goal": "What's due this month?",
+    "tools": ["list_deadlines"],
+    "writes": [],
+    "answer": ["Pay Belmobiel", "Last day to cancel Autoveilig"]
+  },
+  {
+    "goal": "Remind me tomorrow to call the landlord about the rent increase",
+    "tools": ["search_documents", "get_document", "create_reminder"],
+    "writes": ["create_reminder"],
+    "answer": ["I'll remind you on"]
+  },
+  {
+    "goal": "What is my deductible for health insurance?",
+    "tools": ["search_documents", "get_document"],
+    "writes": [],
+    "answer": ["Zorgplus", "385"]
+  }
+]

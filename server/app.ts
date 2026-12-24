@@ -14,6 +14,7 @@ import type { Store } from "./store.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { agentRoutes } from "./routes/agent.ts";
 import { documentRoutes } from "./routes/documents.ts";
+import { planningRoutes } from "./routes/planning.ts";
 
 export interface AppDeps {
   config: Config;
@@ -36,7 +37,7 @@ export function createApp(deps: AppDeps): Server {
   const webRoot = deps.webRoot ?? join(fileURLToPath(new URL("..", import.meta.url)), "web", "dist");
   const router = new Router();
   const routeDeps: RouteDeps = { ...deps, loginLimiter: new RateLimiter(10, 15 * 60_000) };
-  for (const register of [authRoutes, documentRoutes, agentRoutes]) register(router, routeDeps);
+  for (const register of [authRoutes, documentRoutes, agentRoutes, planningRoutes]) register(router, routeDeps);
 
   return createServer(async (req, res) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);

@@ -42,6 +42,6 @@ export function client(base: string) {
     const set = res.headers.get("set-cookie");
     if (set) cookie = set.split(";")[0]!;
     const type = res.headers.get("content-type") ?? "";
-    return { status: res.status, headers: res.headers, data: type.includes("json") ? ((await res.json()) as any) : await res.text() };
+    return { status: res.status, headers: res.headers, data: type.includes("json") ? ((await res.json()) as any) : type.startsWith("text/") ? await res.text() : (Buffer.from(await res.arrayBuffer()) as any) };
   };
 }

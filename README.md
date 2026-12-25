@@ -49,15 +49,15 @@ ANTHROPIC_API_KEY=sk-ant-... npm start
 
 ```mermaid
 flowchart LR
-  U[You: "cancel my gym"] --> R[Runner]
-  R -->|state| E{Engine}
-  E -->|Claude: tool_use blocks| R
-  E -->|Planner: next step| R
-  R -->|read tool| T[(Tools)]
-  T -->|result| R
-  R -->|write tool| A[Approval step<br/>run paused in SQLite]
-  A -->|you approve / decline| R
-  R -->|final answer| V[Citation check] --> UI[Live trace over SSE]
+  U["You: cancel my gym"] --> R["Runner"]
+  R -->|"state"| E{"Engine"}
+  E -->|"Claude: tool_use blocks"| R
+  E -->|"Planner: next step"| R
+  R -->|"read tool"| T[("Tools")]
+  T -->|"result"| R
+  R -->|"write tool"| A["Approval step<br/>run paused in SQLite"]
+  A -->|"you approve or decline"| R
+  R -->|"final answer"| V["Citation check"] --> UI["Live trace over SSE"]
 ```
 
 - **Tools.** There are nine. Read tools run immediately: `search_documents`, `get_document`, `list_deadlines`, `list_subscriptions`, `list_documents` and `calculate_date`. Write tools need approval: `create_reminder`, `draft_letter` and `update_deadline`. Inputs are validated against strict JSON schemas and scoped to the signed-in user.

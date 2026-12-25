@@ -11,7 +11,8 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "noUncheckedIndexedAccess": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": { "@anthropic-ai/sdk": ["./types/anthropic-sdk.d.ts"] }
   },
-  "include": ["shared", "server", "web/src", "scripts", "eval", "test"]
+  "include": ["shared", "server", "web/src", "scripts", "eval", "test", "types"]
 }

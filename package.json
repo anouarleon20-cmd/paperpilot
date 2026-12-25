@@ -17,7 +17,7 @@
     "typecheck": "tsc --noEmit"
   },
   "optionalDependencies": {
-    "@anthropic-ai/sdk": "^0.140.0"
+    "@anthropic-ai/sdk": "^0.136.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

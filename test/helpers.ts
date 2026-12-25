@@ -37,7 +37,7 @@ export function client(base: string) {
         ...(cookie ? { cookie } : {}),
         ...headers,
       },
-      body: body === undefined ? undefined : isBuffer ? body : JSON.stringify(body),
+      body: body === undefined ? undefined : isBuffer ? (body as unknown as BodyInit) : JSON.stringify(body),
     });
     const set = res.headers.get("set-cookie");
     if (set) cookie = set.split(";")[0]!;
